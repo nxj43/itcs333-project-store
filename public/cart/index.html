@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Cart — Campus Marketplace</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; color: #222; }
+    header { padding: 16px 24px; border-bottom: 2px solid #1a4f8a; display: flex;
+      align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    nav a { margin-left: 16px; color: #1a4f8a; text-decoration: none; font-weight: bold; }
+    nav a[aria-current="page"] { text-decoration: underline; }
+    main { padding: 24px; max-width: 900px; }
+    .error-banner { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c0;
+      padding: 10px 14px; border-radius: 4px; margin: 12px 0; display: none; }
+    .notice { background: #eef4fb; border: 1px solid #c5d8ee; padding: 12px 14px; border-radius: 4px; }
+    .hidden { display: none; }
+
+    form.add { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap;
+      border: 1px solid #ccc; border-radius: 6px; padding: 12px; margin-bottom: 20px; }
+    form.add label { display: flex; flex-direction: column; font-size: 0.85rem; gap: 4px; }
+    select, input[type=number] { padding: 6px; font-size: 1rem; }
+    input[type=number] { width: 70px; }
+    button { padding: 7px 14px; font-size: 0.95rem; border-radius: 4px; cursor: pointer;
+      border: 1px solid #1a4f8a; background: #1a4f8a; color: #fff; }
+    button.secondary { background: #fff; color: #b71c1c; border-color: #b71c1c; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .field-error { color: #b71c1c; font-size: 0.85rem; min-height: 1em; width: 100%; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #ddd; text-align: left; }
+    th.num, td.num { text-align: right; }
+    tfoot td { font-weight: bold; border-bottom: none; font-size: 1.1rem; }
+    .empty { color: #666; padding: 16px 0; }
+
+    @media (max-width: 600px) {
+      main { padding: 16px; }
+      /* hide unit price on phones (header + body only, not the total row) */
+      thead th:nth-child(2), tbody td:nth-child(2) { display: none; }
+      tfoot td:first-child { display: none; }
+      th, td { padding: 8px 4px; }
+      input[type=number] { width: 52px; }
+      button { padding: 6px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Campus Marketplace</h1>
+    <nav>
+      <a href="/">Products</a>
+      <a href="/cart/" aria-current="page">My Cart</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="error-banner" class="error-banner" role="alert"></div>
+
+    <h2>My Cart</h2>
+
+    <!-- Shown when GET /api/cart returns 401 AUTH_REQUIRED -->
+    <p id="login-notice" class="notice hidden">
+      You need to log in before you can use the cart.
+    </p>
+
+    <div id="cart-area" class="hidden">
+      <form id="add-form" class="add" novalidate>
+        <label>Product
+          <select id="add-product" required>
+            <option value="">Loading products…</option>
+          </select>
+        </label>
+        <label>Qty
+          <input id="add-qty" type="number" min="1" value="1" required>
+        </label>
+        <button type="submit">Add to cart</button>
+        <div id="add-error" class="field-error" aria-live="polite"></div>
+      </form>
+
+      <table id="cart-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th class="num">Unit price</th>
+            <th class="num">Qty</th>
+            <th class="num">Subtotal</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="cart-body"></tbody>
+        <tfoot>
+          <tr>
+            <td></td>
+            <td colspan="2" class="num">Total</td>
+            <td class="num" id="cart-total">$0.00</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+      <p id="cart-empty" class="empty hidden">Your cart is empty.</p>
+    </div>
+  </main>
+
+  <!-- Shared shell: apiFetch(), showBanner(), escapeHtml() -->
+  <script src="/app.js"></script>
+  <script src="/cart/cart.js"></script>
+</body>
+</html>
