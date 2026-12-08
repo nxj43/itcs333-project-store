@@ -4,7 +4,6 @@ declare(strict_types=1);
 $rest   = $GLOBALS['__route']['rest'] ?? '';
 $method = http_method();
 
-/* ---------- دوال مساعدة ---------- */
 
 function cart_user_id(): int
 {
@@ -14,7 +13,6 @@ function cart_user_id(): int
     return (int) $_SESSION['user_id'];
 }
 
-/** شكل سطر السلة كما في العقد */
 function cart_line(int $id, int $productId, int $qty, $price): array
 {
     $unit = (float) $price;
@@ -27,7 +25,6 @@ function cart_line(int $id, int $productId, int $qty, $price): array
     ];
 }
 
-/** يقرأ qty من الطلب ويرجع 422 إن كانت غير صالحة */
 function cart_read_qty(array $body): int
 {
     $qty = $body['qty'] ?? null;
@@ -37,7 +34,6 @@ function cart_read_qty(array $body): int
     return (int) $qty;
 }
 
-/* ---------- الـ endpoints ---------- */
 
 function cart_list(int $uid): void
 {
@@ -118,7 +114,6 @@ function cart_delete(int $uid, int $id): void
     send_json(200, ['deleted' => true]);
 }
 
-/* ---------- المصادقة ثم التوزيع ---------- */
 
 $uid = cart_user_id();
 
