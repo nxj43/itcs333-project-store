@@ -4,7 +4,7 @@
 | Student ID | Name | Module(s) owned |
 |---|---|---|
 | 202409697 | Ahmed Mohammed Ahmed Alhitar | m1_auth |
-| 20XXXXXX |  | m2_catalog |
+| 202402987 | Hussain Ali Mohammed  | m2_catalog |
 | 20XXXXXX |  | m3_cart |
 | 20XXXXXX |  | m4_orders |
 | 20XXXXXX |  | m5_admin |
