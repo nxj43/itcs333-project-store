@@ -6,8 +6,8 @@
 | 202409697 | Ahmed Mohammed Ahmed Alhitar | m1_auth |
 | 202402987 | Hussain Ali Mohammed  | m2_catalog |
 | 20XXXXXX |  | m3_cart |
-| 20XXXXXX |  | m4_orders |
-| 20XXXXXX |  | m5_admin |
+| 20195026 | S.Mohammed S.Abdullah | m4_orders |
+| 20195026 | S.Mohammed S.Abdullah | m5_admin |
 
 ## Weekly contribution log (optional)
 | Week | Student | What I did (module, files, PRs) |
