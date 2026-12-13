@@ -60,10 +60,22 @@ if ($method === 'POST' && $rest === '') {
         send_error(400, 'CART_EMPTY');
     }
 
-    // 3. Check there is enough stock for every item.
+    // Calculate total requested quantity per product.
+    $requiredQty = [];
+
     foreach ($cart as $line) {
-        if ((int) $line['qty'] > (int) $line['stock']) {
-            send_error(409, 'INSUFFICIENT_STOCK', ['product_id' => (int) $line['product_id']]);
+        $productId = (int) $line['product_id'];
+
+        $requiredQty[$productId] =
+            ($requiredQty[$productId] ?? 0) + (int) $line['qty'];
+    }
+
+    // Validate total requested quantity against stock.
+    foreach ($cart as $line) {
+        $productId = (int) $line['product_id'];
+
+        if ($requiredQty[$productId] > (int) $line['stock']) {
+            send_error(409, 'INSUFFICIENT_STOCK', ['product_id' => $productId]);
         }
     }
 
