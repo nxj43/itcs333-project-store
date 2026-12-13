@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      background: #eff4f9; color: #192e45; font: 1rem/1.5 Arial, sans-serif; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px 24px; padding: 16px 6%; background: white; border-bottom: 2px solid #1a4f8a; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    a, .switch { color: #1a4f8a; font-weight: bold; text-underline-offset: 3px; }
+    main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 28px 16px; }
+    .card { margin: 0; min-width: 0; width: 100%; max-width: 420px; padding: 32px; background: white; border: 1px solid #cad6e2;
+      border-top: 4px solid #1a4f8a; border-radius: 12px; box-shadow: 0 8px 24px #213d5812; }
+    h2 { margin: 0 0 20px; font-size: 1.8rem; line-height: 1.2; }
+    label { display: block; margin-bottom: 16px; font-weight: bold; }
+    input { display: block; width: 100%; margin-top: 5px; padding: 10px 12px; border: 1px solid #879bad;
+      border-radius: 6px; font: inherit; }
+    input:focus, button:focus-visible, a:focus-visible { outline: 3px solid #80b4e5; outline-offset: 2px; }
+    button { font: inherit; cursor: pointer; }
+    .primary { width: 100%; padding: 11px; border: 0; border-radius: 6px;
+      background: #1a4f8a; color: white; font-weight: bold; }
+    .primary:hover { background: #123d6d; }
+    .switch-row { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid #dfe6ee; text-align: center; }
+    .switch { padding: 0; border: 0; background: none; text-decoration: underline; }
+    .switch:hover, a:hover { color: #102f52; }
+    #message, #error-banner { margin: 0 0 16px; padding: 10px 12px; border-radius: 6px; }
+    #message { background: #edf6f1; color: #23573d; }
+    #message:empty, #error-banner { display: none; }
+    #error-banner { background: #fceeed; color: #892c24; }
+    #account-name { overflow-wrap: anywhere; }
+    @media (max-width: 480px) {
+      .card { padding: 24px 20px; }
+    }

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — Campus Marketplace</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; }
+    header { padding: 16px 24px; border-bottom: 2px solid #1a4f8a; }
+    header a { margin-right: 12px; }
+    main { padding: 24px; }
+    .error-banner { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c0;
+      padding: 10px 14px; border-radius: 4px; margin: 12px 0; display: none; }
+    .message { background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9;
+      padding: 10px 14px; border-radius: 4px; margin: 12px 0; display: none; }
+    table { border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #ccc; padding: 6px 12px; text-align: left; }
+    form label { display: block; margin-top: 8px; }
+    form input { padding: 4px; width: 220px; }
+    button { padding: 6px 14px; cursor: pointer; margin-top: 10px; }
+    section { margin-bottom: 32px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Campus Marketplace — Admin</h1>
+    <nav>
+      <a href="/index.html">Products</a>
+      <a href="/orders/index.html">My Orders</a>
+      <a href="/admin/index.html">Admin</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="error-banner" class="error-banner" role="alert"></div>
+    <div id="message" class="message"></div>
+
+    <section>
+      <h2 id="form-title">Add Product</h2>
+      <form id="product-form">
+        <input type="hidden" id="product-id">
+        <label>Category ID <input type="number" id="category_id" min="1" required></label>
+        <label>Name <input type="text" id="name" required></label>
+        <label>Price <input type="number" id="price" min="0" step="0.01" required></label>
+        <label>Stock <input type="number" id="stock" min="0" value="0"></label>
+        <button type="submit" id="save-btn">Add Product</button>
+        <button type="button" id="cancel-btn" style="display: none;">Cancel Edit</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Products</h2>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Category</th><th>Name</th><th>Price</th><th>Stock</th><th></th></tr>
+        </thead>
+        <tbody id="products-body"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Sales Report</h2>
+      <p><strong>Total revenue: $<span id="revenue">0.00</span></strong></p>
+      <table>
+        <thead>
+          <tr><th>Order #</th><th>User ID</th><th>Total</th><th>Date</th></tr>
+        </thead>
+        <tbody id="sales-body"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

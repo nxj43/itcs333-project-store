@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Orders — Campus Marketplace</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; }
+    header { padding: 16px 24px; border-bottom: 2px solid #1a4f8a; }
+    header a { margin-right: 12px; }
+    main { padding: 24px; }
+    .error-banner { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c0;
+      padding: 10px 14px; border-radius: 4px; margin: 12px 0; display: none; }
+    .message { background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9;
+      padding: 10px 14px; border-radius: 4px; margin: 12px 0; display: none; }
+    table { border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #ccc; padding: 6px 12px; text-align: left; }
+    button { padding: 6px 14px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Campus Marketplace</h1>
+    <nav>
+      <a href="/index.html">Products</a>
+      <a href="/orders/index.html">My Orders</a>
+      <a href="/admin/index.html">Admin</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="error-banner" class="error-banner" role="alert"></div>
+    <div id="message" class="message"></div>
+
+    <section>
+      <h2>Checkout</h2>
+      <p>Place an order with everything in your cart.</p>
+      <button id="checkout-btn">Checkout</button>
+    </section>
+
+    <section>
+      <h2>My Order History</h2>
+      <table>
+        <thead>
+          <tr><th>Order #</th><th>Total</th><th>Date</th><th></th></tr>
+        </thead>
+        <tbody id="orders-body"></tbody>
+      </table>
+    </section>
+
+    <section id="detail-section" style="display: none;">
+      <h2>Order Details <span id="detail-id"></span></h2>
+      <table>
+        <thead>
+          <tr><th>Product ID</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr>
+        </thead>
+        <tbody id="detail-body"></tbody>
+      </table>
+      <p><strong>Total: $<span id="detail-total"></span></strong></p>
+    </section>
+  </main>
+
+  <script src="orders.js"></script>
+</body>
+</html>
