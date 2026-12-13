@@ -20,36 +20,20 @@ function hideBoxes() {
   document.getElementById('message').style.display = 'none';
 }
 
-function escapeHtml(text) {
-  return String(text)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
-// Send a request and return { status, body }. Returns null if the server is down.
-async function callApi(method, url) {
-  try {
-    const res = await fetch(url, { method: method });
-    if (res.status === 503) {
-      showError('The orders service is temporarily unavailable. Please try again later.');
-      return null;
-    }
-    const body = await res.json();
-    return { status: res.status, body: body };
-  } catch (e) {
-    showError('Could not reach the server.');
-    return null;
-  }
-}
+
+
 
 // ---------- order history ----------
 
 async function loadOrders() {
-  const result = await callApi('GET', '/api/orders');
-  if (result === null) return;
+
+  const response = await apiFetch('/api/orders');
+  if (response === null) return;
+
+  const result = {
+    status: response.status,body: await response.json()  };
+
 
   if (result.status === 401) {
     showError('Please log in to see your orders.');
@@ -82,8 +66,14 @@ async function loadOrders() {
 
 async function loadOrderDetail(id) {
   hideBoxes();
-  const result = await callApi('GET', '/api/orders/' + id);
-  if (result === null) return;
+
+  const response = await apiFetch('/api/orders/' + id);
+  if (response === null) return;
+
+  const result = {
+    status: response.status,
+    body: await response.json()
+  };
 
   if (result.status === 403) {
     showError('You are not allowed to see this order.');
@@ -118,8 +108,15 @@ async function loadOrderDetail(id) {
 
 async function checkout() {
   hideBoxes();
-  const result = await callApi('POST', '/api/orders');
-  if (result === null) return;
+
+  const response = await apiFetch('/api/orders', {
+  method: 'POST'});
+
+  if (response === null) return;
+
+  const result = {
+    status: response.status,
+    body: await response.json()  };
 
   if (result.status === 201) {
     await loadOrders();
