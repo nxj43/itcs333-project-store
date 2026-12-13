@@ -33,11 +33,12 @@ async function apiFetch(path, options) {
 }
 
 async function loadProducts() {
+  const list = document.getElementById('product-list');
+  if (!list) return;
   const res = await apiFetch('/api/catalog/products');
   if (!res) return;
   const body = await res.json();
-  const list = document.getElementById('product-list');
-  if (!list || !body.data) return;
+  if (!body.data) return;
   list.innerHTML = body.data.map((p) =>
     `<div class="card"><h3>${escapeHtml(p.name)}</h3><p>$${Number(p.price).toFixed(2)}</p></div>`
   ).join('');

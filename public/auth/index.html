@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My account | Campus Marketplace</title>
+  <script src="../app.js" defer></script>
+  <script src="auth.js" defer></script>
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+  <header>
+    <h1>Campus Marketplace</h1>
+    <nav><a href="/">Products</a></nav>
+  </header>
+  <main>
+    <fieldset class="card" id="auth-card" aria-label="My account">
+      <p id="error-banner" role="alert"></p>
+      <p id="message" role="status">Checking your session…</p>
+      <form id="login" method="post" action="/api/auth/login" hidden>
+        <h2>Log in</h2>
+        <label>Username<input name="username" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Log in</button>
+        <p class="switch-row">Don't have an account? <button class="switch" id="show-register" type="button">Create an account</button></p>
+      </form>
+      <form id="register" method="post" action="/api/auth/register" hidden>
+        <h2>Create an account</h2>
+        <label>Username<input name="username" autocomplete="username" maxlength="50" required></label>
+        <label>Password<input name="password" type="password" autocomplete="new-password" required></label>
+        <label>Confirm password<input name="confirmation" type="password" autocomplete="new-password" required></label>
+        <button class="primary" type="submit">Register</button>
+        <p class="switch-row">Already have an account? <button class="switch" id="show-login" type="button">Log in</button></p>
+      </form>
+      <section id="account" hidden>
+        <h2>My account</h2>
+        <p>Signed in as <strong id="account-name"></strong></p>
+        <p id="account-role"></p>
+        <button class="primary" id="logout" type="button">Log out</button>
+      </section>
+    </fieldset>
+  </main>
+</body>
+</html>
