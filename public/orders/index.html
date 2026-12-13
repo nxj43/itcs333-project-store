@@ -4,62 +4,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Orders — Campus Marketplace</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 0; }
-    header { padding: 16px 24px; border-bottom: 2px solid #1a4f8a; }
-    header a { margin-right: 12px; }
-    main { padding: 24px; }
-    .error-banner { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c0;
-      padding: 10px 14px; border-radius: 4px; margin: 12px 0; display: none; }
-    .message { background: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9;
-      padding: 10px 14px; border-radius: 4px; margin: 12px 0; display: none; }
-    table { border-collapse: collapse; margin-top: 8px; }
-    th, td { border: 1px solid #ccc; padding: 6px 12px; text-align: left; }
-    button { padding: 6px 14px; cursor: pointer; }
-  </style>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <script src="orders.js" defer></script>
 </head>
 <body>
-  <header>
-    <h1>Campus Marketplace</h1>
-    <nav>
-      <a href="/index.html">Products</a>
-      <a href="/orders/index.html">My Orders</a>
-      <a href="/admin/index.html">Admin</a>
-    </nav>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">Campus Marketplace</a>
+      <nav id="site-nav" aria-label="Main navigation"></nav>
+    </div>
   </header>
 
-  <main>
-    <div id="error-banner" class="error-banner" role="alert"></div>
-    <div id="message" class="message"></div>
+  <main class="orders-page">
+    <div id="error-banner" hidden role="alert"></div>
+    <h1>My Orders</h1>
+    <p id="login-notice" class="notice" hidden><a href="/auth/?next=orders">Log in</a> to view your orders.</p>
+    <div id="message" class="message" role="status" hidden></div>
+    <div id="orders-area" hidden>
 
-    <section>
-      <h2>Checkout</h2>
-      <p>Place an order with everything in your cart.</p>
-      <button id="checkout-btn">Checkout</button>
-    </section>
+      <section class="panel" id="checkout">
+        <h2>Checkout</h2>
+        <p id="checkout-status" role="status">Checking your cart…</p>
+        <button id="checkout-btn" disabled>Place order</button>
+        <a href="/cart/">Back to cart</a>
+      </section>
 
-    <section>
-      <h2>My Order History</h2>
-      <table>
-        <thead>
-          <tr><th>Order #</th><th>Total</th><th>Date</th><th></th></tr>
-        </thead>
-        <tbody id="orders-body"></tbody>
-      </table>
-    </section>
+      <section class="panel">
+        <h2>My Order History</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Order #</th><th>Total</th><th>Date</th><th></th></tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </section>
 
-    <section id="detail-section" style="display: none;">
-      <h2>Order Details <span id="detail-id"></span></h2>
-      <table>
-        <thead>
-          <tr><th>Product ID</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr>
-        </thead>
-        <tbody id="detail-body"></tbody>
-      </table>
-      <p><strong>Total: $<span id="detail-total"></span></strong></p>
-    </section>
+      <section id="detail-section" class="panel" hidden>
+        <h2 id="detail-title" tabindex="-1">Order Details <span id="detail-id"></span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Product ID</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr>
+            </thead>
+            <tbody id="detail-body"></tbody>
+          </table>
+        </div>
+        <p><strong>Total: $<span id="detail-total"></span></strong></p>
+      </section>
+    </div>
   </main>
 
-  <script src="orders.js"></script>
 </body>
 </html>

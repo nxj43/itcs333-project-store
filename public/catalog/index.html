@@ -5,16 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catalog | Campus Marketplace</title>
 
-  <link rel="stylesheet" href="catalog.css">
-  <script src="../app.js" defer></script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
   <script src="catalog.js" defer></script>
 </head>
 <body>
-  <header>
-    <a href="../">Campus Marketplace</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">Campus Marketplace</a>
+      <nav id="site-nav" aria-label="Main navigation"></nav>
+    </div>
   </header>
 
-  <main>
+  <main class="catalog-page">
     <h1>Catalog</h1>
 
     <form id="catalog-filters" role="search" aria-label="Filter products">
@@ -33,11 +36,18 @@
       <button type="submit">Search</button>
     </form>
 
-    <p id="error-banner" role="alert"></p>
+    <p id="error-banner" hidden role="alert"></p>
     <p id="catalog-status" role="status"></p>
     <ul id="catalog-products"></ul>
 
-    <section id="product-details" aria-label="Product details" aria-live="polite" hidden></section>
+    <section id="product-details" class="panel" aria-label="Product details" hidden>
+      <div id="product-info" aria-live="polite"></div>
+      <form id="product-add" class="form-row" hidden>
+        <label>Quantity <input name="qty" type="number" min="1" value="1" required></label>
+        <button>Add to cart</button>
+      </form>
+      <p id="product-status" role="status"></p>
+    </section>
   </main>
 </body>
 </html>

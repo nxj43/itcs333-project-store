@@ -1,91 +1,93 @@
 // m5_admin page — add / edit / delete products and view the sales report.
 'use strict';
 
-// ---------- small helpers ----------
-
-function showError(text) {
-  const box = document.getElementById('error-banner');
-  box.textContent = text;
-  box.style.display = 'block';
-}
+const adminArea = document.getElementById('admin-area');
+const adminMessage = document.getElementById('message');
+const categorySelect = document.getElementById('category_id');
+const saveButton = document.getElementById('save-btn');
+let savingProduct = false;
 
 function showMessage(text) {
-  const box = document.getElementById('message');
-  box.textContent = text;
-  box.style.display = 'block';
+  adminMessage.textContent = text;
+  adminMessage.hidden = false;
 }
 
 function hideBoxes() {
-  document.getElementById('error-banner').style.display = 'none';
-  document.getElementById('message').style.display = 'none';
+  hideBanner();
+  adminMessage.hidden = true;
 }
 
-function escapeHtml(text) {
-  return String(text)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-// Send a request and return { status, body }. Returns null if the server is down.
 async function callApi(method, url, data) {
-  const options = { method: method, headers: { 'Content-Type': 'application/json' } };
+  const options = { method };
   if (data) {
+    options.headers = { 'Content-Type': 'application/json' };
     options.body = JSON.stringify(data);
   }
-  try {
-    const res = await fetch(url, options);
-    if (res.status === 503) {
-      showError('A service is temporarily unavailable. Some features may not work.');
-      return null;
-    }
-    const body = await res.json();
-    return { status: res.status, body: body };
-  } catch (e) {
-    showError('Could not reach the server.');
-    return null;
-  }
+  const response = await apiFetch(url, options);
+  if (!response) return null;
+  const body = await readJson(response);
+  return body ? { status: response.status, body } : null;
 }
 
-// Show the common errors. Returns true if there was an error.
 function handleCommonErrors(result) {
   if (result.status === 401) {
-    showError('Please log in as an admin.');
+    adminArea.hidden = true;
+    document.getElementById('login-notice').hidden = false;
     return true;
   }
   if (result.status === 403) {
-    showError('Only admins can use this page.');
+    adminArea.hidden = true;
+    showBanner('Only administrators can use this page.');
     return true;
   }
   return false;
+}
+
+async function loadAdminCategories() {
+  const result = await callApi('GET', '/api/catalog/categories');
+  if (!result) return;
+  if (result.status !== 200) {
+    showBanner('Could not load product categories.');
+    return;
+  }
+  for (const category of result.body.data) {
+    categorySelect.add(new Option(category.name, category.id));
+  }
+  saveButton.disabled = categorySelect.options.length < 2;
 }
 
 // ---------- products list (read from the catalog module) ----------
 
 async function loadProducts() {
   const result = await callApi('GET', '/api/catalog/products');
-  if (result === null || result.status !== 200) return;
+  if (!result) return;
+  if (result.status !== 200) {
+    showBanner('Could not load products.');
+    return;
+  }
 
   const tbody = document.getElementById('products-body');
-  tbody.innerHTML = '';
+  tbody.innerHTML = result.body.data.length
+    ? '' : '<tr><td colspan="6">No products found.</td></tr>';
 
   for (const p of result.body.data) {
     const row = document.createElement('tr');
+    const category = Array.from(categorySelect.options).find(option => option.value === String(p.category_id));
     row.innerHTML =
       '<td>' + p.id + '</td>' +
-      '<td>' + p.category_id + '</td>' +
+      '<td>' + escapeHtml(category?.textContent || p.category_id) + '</td>' +
       '<td>' + escapeHtml(p.name) + '</td>' +
-      '<td>$' + Number(p.price).toFixed(2) + '</td>' +
+      '<td>' + money(p.price) + '</td>' +
       '<td>' + p.stock + '</td>' +
-      '<td><button class="edit">Edit</button> <button class="delete">Delete</button></td>';
+      '<td><button class="edit">Edit</button> <button class="delete secondary">Delete</button></td>';
 
     row.querySelector('.edit').addEventListener('click', function () {
       startEdit(p);
     });
     row.querySelector('.delete').addEventListener('click', function () {
-      deleteProduct(p.id);
+      if (!savingProduct && confirm('Delete product #' + p.id + '?')) {
+        changeProduct(() => deleteProduct(p.id));
+      }
     });
     tbody.appendChild(row);
   }
@@ -94,6 +96,7 @@ async function loadProducts() {
 // ---------- add / edit form ----------
 
 function startEdit(p) {
+  if (savingProduct) return;
   document.getElementById('product-id').value = p.id;
   document.getElementById('category_id').value = p.category_id;
   document.getElementById('name').value = p.name;
@@ -101,7 +104,8 @@ function startEdit(p) {
   document.getElementById('stock').value = p.stock;
   document.getElementById('form-title').textContent = 'Edit Product #' + p.id;
   document.getElementById('save-btn').textContent = 'Save Changes';
-  document.getElementById('cancel-btn').style.display = 'inline';
+  document.getElementById('cancel-btn').hidden = false;
+  document.getElementById('name').focus();
 }
 
 function resetForm() {
@@ -109,13 +113,10 @@ function resetForm() {
   document.getElementById('product-id').value = '';
   document.getElementById('form-title').textContent = 'Add Product';
   document.getElementById('save-btn').textContent = 'Add Product';
-  document.getElementById('cancel-btn').style.display = 'none';
+  document.getElementById('cancel-btn').hidden = true;
 }
 
-async function saveProduct(event) {
-  event.preventDefault();
-  hideBoxes();
-
+async function saveProduct() {
   const id = document.getElementById('product-id').value;
   const data = {
     category_id: Number(document.getElementById('category_id').value),
@@ -138,41 +139,39 @@ async function saveProduct(event) {
   } else if (result.status === 200) {
     showMessage('Product #' + result.body.id + ' updated.');
   } else if (result.status === 404) {
-    showError('Product not found.');
+    showBanner('Product not found.');
     return;
   } else if (result.status === 422) {
     let text = 'Please fix: ';
     for (const field in result.body.fields) {
       text += field + ' (' + result.body.fields[field] + ') ';
     }
-    showError(text);
+    showBanner(text);
     return;
   } else {
-    showError('Something went wrong (' + result.status + ').');
+    showBanner('Something went wrong (' + result.status + ').');
     return;
   }
 
   resetForm();
-  loadProducts();
+  await loadProducts();
 }
 
 // ---------- delete ----------
 
 async function deleteProduct(id) {
-  if (!confirm('Delete product #' + id + '?')) return;
-  hideBoxes();
-
   const result = await callApi('DELETE', '/api/admin/products/' + id);
   if (result === null) return;
   if (handleCommonErrors(result)) return;
 
   if (result.status === 200) {
     showMessage('Product #' + id + ' deleted.');
-    loadProducts();
+    if (document.getElementById('product-id').value === String(id)) resetForm();
+    await loadProducts();
   } else if (result.status === 404) {
-    showError('Product not found.');
+    showBanner('Product not found.');
   } else {
-    showError('Could not delete product #' + id + '.');
+    showBanner('Could not delete product #' + id + '.');
   }
 }
 
@@ -180,9 +179,11 @@ async function deleteProduct(id) {
 
 async function loadSales() {
   const result = await callApi('GET', '/api/admin/reports/sales');
-  if (result === null) return;
-  if (handleCommonErrors(result)) return;
-
+  if (!result || handleCommonErrors(result)) return false;
+  if (result.status !== 200) {
+    showBanner('Could not load the sales report.');
+    return false;
+  }
   document.getElementById('revenue').textContent = Number(result.body.revenue).toFixed(2);
 
   const tbody = document.getElementById('sales-body');
@@ -190,7 +191,6 @@ async function loadSales() {
 
   if (result.body.data.length === 0) {
     tbody.innerHTML = '<tr><td colspan="4">No sales yet.</td></tr>';
-    return;
   }
 
   for (const sale of result.body.data) {
@@ -198,17 +198,36 @@ async function loadSales() {
     row.innerHTML =
       '<td>' + sale.order_id + '</td>' +
       '<td>' + sale.user_id + '</td>' +
-      '<td>$' + Number(sale.total).toFixed(2) + '</td>' +
+      '<td>' + money(sale.total) + '</td>' +
       '<td>' + escapeHtml(sale.created_at) + '</td>';
     tbody.appendChild(row);
   }
+  return true;
 }
 
-// ---------- start ----------
+async function changeProduct(change) {
+  if (savingProduct) return;
+  savingProduct = true;
+  hideBoxes();
+  document.getElementById('product-controls').disabled = true;
+  try {
+    await change();
+  } finally {
+    document.getElementById('product-controls').disabled = false;
+    savingProduct = false;
+  }
+}
 
-document.addEventListener('DOMContentLoaded', function () {
-  document.getElementById('product-form').addEventListener('submit', saveProduct);
-  document.getElementById('cancel-btn').addEventListener('click', resetForm);
-  loadProducts();
-  loadSales();
+async function initAdmin() {
+  if (!await loadSales()) return;
+  adminArea.hidden = false;
+  await loadAdminCategories();
+  await loadProducts();
+}
+
+document.getElementById('product-form').addEventListener('submit', event => {
+  event.preventDefault();
+  changeProduct(saveProduct);
 });
+document.getElementById('cancel-btn').addEventListener('click', resetForm);
+initAdmin();

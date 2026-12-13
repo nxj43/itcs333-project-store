@@ -4,18 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My account | Campus Marketplace</title>
-  <script src="../app.js" defer></script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
   <script src="auth.js" defer></script>
-  <link rel="stylesheet" href="auth.css">
 </head>
 <body>
-  <header>
-    <h1>Campus Marketplace</h1>
-    <nav><a href="/">Products</a></nav>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">Campus Marketplace</a>
+      <nav id="site-nav" aria-label="Main navigation"></nav>
+    </div>
   </header>
-  <main>
-    <fieldset class="card" id="auth-card" aria-label="My account">
-      <p id="error-banner" role="alert"></p>
+  <main class="auth-page">
+    <h1>My Account</h1>
+    <fieldset class="panel" id="auth-card" aria-label="My account">
+      <p id="error-banner" hidden role="alert"></p>
       <p id="message" role="status">Checking your session…</p>
       <form id="login" method="post" action="/api/auth/login" hidden>
         <h2>Log in</h2>

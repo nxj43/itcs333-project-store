@@ -1,53 +1,105 @@
-// PROVIDED — shared frontend shell with graceful-degradation helper.
-// Each module's page lives under public/<module>/; this is the shared shell.
-
+// Shared navigation and API feedback for all five modules.
 'use strict';
 
-// Graceful degradation: show an inline banner when a dependency endpoint errors
-// (e.g., a module returns MODULE_UNAVAILABLE / 503). Never let the page crash.
 function showBanner(message) {
   const banner = document.getElementById('error-banner');
-  if (!banner) return;
   banner.textContent = message;
-  banner.style.display = 'block';
+  banner.hidden = false;
 }
 
 function hideBanner() {
-  const banner = document.getElementById('error-banner');
-  if (banner) banner.style.display = 'none';
+  document.getElementById('error-banner').hidden = true;
 }
 
-// Fetch wrapper that degrades gracefully on 503/network errors.
 async function apiFetch(path, options) {
   try {
-    const res = await fetch(path, options);
-    if (res.status === 503) {
+    const response = await fetch(path, options);
+    if (response.status === 503) {
       showBanner('A service is temporarily unavailable (503). Some features may not work.');
       return null;
     }
-    return res;
-  } catch (e) {
+    return response;
+  } catch {
     showBanner('A service is unreachable. Some features may not work.');
     return null;
   }
 }
 
-async function loadProducts() {
+async function readJson(response) {
+  try {
+    return await response.json();
+  } catch {
+    showBanner('Could not read the server response. Please try again.');
+    return null;
+  }
+}
+
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[character]));
+}
+
+function money(value) {
+  return '$' + Number(value).toFixed(2);
+}
+
+function renderNavigation(user) {
+  const links = [
+    ['/', 'Home'],
+    ['/catalog/', 'Catalog'],
+    ['/cart/', 'My Cart'],
+    ['/orders/', 'My Orders'],
+    ['/auth/', user ? 'My Account' : 'Log In']
+  ];
+  if (user?.is_admin === 1) links.push(['/admin/', 'Admin']);
+
+  const current = location.pathname.replace(/index\.html$/, '');
+  const nav = document.getElementById('site-nav');
+  nav.replaceChildren();
+  for (const [path, label] of links) {
+    const link = document.createElement('a');
+    link.href = path;
+    link.textContent = label;
+    if (path === current) link.setAttribute('aria-current', 'page');
+    nav.append(link);
+  }
+}
+
+async function currentUser() {
+  try {
+    const response = await fetch('/api/auth/me');
+    if (response.ok) return await response.json();
+  } catch {
+    // Public pages and navigation still work if authentication is unavailable.
+  }
+  return null;
+}
+
+async function loadHomeProducts() {
   const list = document.getElementById('product-list');
   if (!list) return;
-  const res = await apiFetch('/api/catalog/products');
-  if (!res) return;
-  const body = await res.json();
-  if (!body.data) return;
-  list.innerHTML = body.data.map((p) =>
-    `<div class="card"><h3>${escapeHtml(p.name)}</h3><p>$${Number(p.price).toFixed(2)}</p></div>`
-  ).join('');
+  const status = document.getElementById('home-status');
+  const response = await apiFetch('/api/catalog/products');
+  status.textContent = '';
+  if (!response) return;
+  if (!response.ok) {
+    showBanner('Could not load products.');
+    return;
+  }
+  const body = await readJson(response);
+  if (!body) return;
+  if (!body.data.length) status.textContent = 'No products found.';
+  list.innerHTML = body.data.map((product) => `
+    <article class="card">
+      <h3><a href="/catalog/?product=${product.id}">${escapeHtml(product.name)}</a></h3>
+      <p>${money(product.price)}</p>
+    </article>`).join('');
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
+renderNavigation(null);
+if (!document.querySelector('.auth-page')) {
+  currentUser().then(renderNavigation);
 }
 
-document.addEventListener('DOMContentLoaded', loadProducts);
+loadHomeProducts();

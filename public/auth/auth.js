@@ -5,6 +5,14 @@ const registerForm = document.getElementById('register');
 const account = document.getElementById('account');
 const message = document.getElementById('message');
 const card = document.getElementById('auth-card');
+const params = new URLSearchParams(location.search);
+const destinations = new Map([
+  ['cart', '/cart/'], ['orders', '/orders/'], ['admin', '/admin/']
+]);
+const productId = params.get('product') || '';
+const nextPage = params.get('next') === 'catalog' && /^[1-9]\d*$/.test(productId)
+  ? '/catalog/?product=' + productId
+  : destinations.get(params.get('next'));
 
 function showView(view) {
   loginForm.hidden = view !== loginForm;
@@ -33,11 +41,8 @@ async function requestAuth(path, options) {
   try {
     const response = await apiFetch(path, options);
     if (!response) return null;
-    const data = await response.json();
-    return { status: response.status, data };
-  } catch {
-    showBanner('Could not read the server response. Please try again.');
-    return null;
+    const data = await readJson(response);
+    return data ? { status: response.status, data } : null;
   } finally {
     message.textContent = '';
     card.disabled = false;
@@ -69,6 +74,8 @@ function showAccount(user) {
   document.getElementById('account-role').textContent = user.is_admin === 1
     ? 'Administrator account' : 'Student account';
   showView(account);
+  renderNavigation(user);
+  return true;
 }
 
 async function checkSession() {
@@ -87,7 +94,7 @@ async function logIn(event) {
   const result = await postCredentials(loginForm);
   if (!result) return;
   if (result.status === 200) {
-    showAccount(result.data);
+    if (showAccount(result.data) && nextPage) location.assign(nextPage);
     loginForm.reset();
   } else if (result.status === 401) {
     showBanner('Incorrect username or password.');
@@ -123,6 +130,7 @@ async function logOut() {
   if (!result) return;
   if (result.status === 200 && result.data && result.data.ok === true) {
     showLogin();
+    renderNavigation(null);
     message.textContent = 'You are logged out.';
   } else {
     showBanner('Could not log out. Please try again.');
