@@ -30,7 +30,7 @@ async function loadCategories() {
   }
 }
 
-async function showProduct(id, scroll) {
+async function showProduct(id) {
   const request = ++detailRequest;
   details.hidden = false;
   productAdd.hidden = true;
@@ -46,16 +46,22 @@ async function showProduct(id, scroll) {
   heading.textContent = product.name;
   heading.tabIndex = -1;
 
-  const category = Array.from(categories.options).find(option => option.value === String(product.category_id));
+  let categoryName = 'Category #' + product.category_id;
+  for (const option of categories.options) {
+    if (option.value === String(product.category_id)) {
+      categoryName = option.textContent;
+      break;
+    }
+  }
   const info = document.createElement('p');
-  info.textContent = `${category?.textContent || 'Category #' + product.category_id} · ${money(product.price)} · ${product.stock} in stock`;
+  info.textContent = `${categoryName} · ${money(product.price)} · ${product.stock} in stock`;
 
   productInfo.replaceChildren(heading, info);
   productAdd.dataset.productId = product.id;
   productAdd.reset();
   productAdd.hidden = product.stock === 0;
   if (product.stock === 0) productStatus.textContent = 'This product is out of stock.';
-  if (scroll) heading.focus();
+  heading.focus();
 }
 
 async function searchProducts() {
@@ -76,9 +82,6 @@ async function searchProducts() {
   for (const product of body.data) {
     const card = document.createElement('li');
     card.className = 'card';
-    const image = document.createElement('img');
-    image.src = productImage(product.name);
-    image.alt = '';
     const heading = document.createElement('h3');
     const price = document.createElement('p');
     const button = document.createElement('button');
@@ -88,7 +91,7 @@ async function searchProducts() {
     button.textContent = 'View details';
     button.setAttribute('aria-label', 'View details for ' + product.name);
     button.dataset.productId = product.id;
-    card.append(image, heading, price, button);
+    card.append(heading, price, button);
     catalogList.append(card);
   }
 }
@@ -134,7 +137,7 @@ async function initCatalog() {
   await loadCategories();
   await initialSearch;
   if (listRequest === 1 && detailRequest === 1 && /^[1-9]\d*$/.test(initialProduct || '')) {
-    showProduct(initialProduct, true);
+    showProduct(initialProduct);
   }
 }
 
@@ -149,7 +152,7 @@ catalogList.addEventListener('click', event => {
   if (!button) return;
   hideBanner();
   history.replaceState(null, '', '?product=' + button.dataset.productId);
-  showProduct(button.dataset.productId, true);
+  showProduct(button.dataset.productId);
 });
 
 productAdd.addEventListener('submit', addProduct);

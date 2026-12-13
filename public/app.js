@@ -52,9 +52,9 @@ function renderNavigation(user) {
     ['/orders/', 'My Orders'],
     ['/auth/', user ? 'My Account' : 'Log In']
   ];
-  if (user?.is_admin === 1) links.push(['/admin/', 'Admin']);
+  if (user && user.is_admin === 1) links.push(['/admin/', 'Admin']);
 
-  const current = location.pathname.replace(/index\.html$/, '');
+  const current = location.pathname.replace('index.html', '');
   const nav = document.getElementById('site-nav');
   nav.replaceChildren();
   for (const [path, label] of links) {
@@ -76,18 +76,6 @@ async function currentUser() {
   return null;
 }
 
-function productImage(name) {
-  const images = {
-    'Notebook': 'notebook',
-    'Pen': 'pen',
-    'USB Drive 32GB': 'usb',
-    'Web Development Book': 'book',
-    'Headphones': 'headphones'
-  };
-  const file = Object.hasOwn(images, name) ? images[name] : 'campus';
-  return '/images/' + file + '.jpg';
-}
-
 async function loadHomeProducts() {
   const list = document.getElementById('product-list');
   if (!list) return;
@@ -104,10 +92,7 @@ async function loadHomeProducts() {
   if (!body.data.length) status.textContent = 'No products found.';
   list.innerHTML = body.data.map((product) => `
     <article class="card">
-      <a href="/catalog/?product=${product.id}">
-        <img src="${productImage(product.name)}" alt="">
-        <h3>${escapeHtml(product.name)}</h3>
-      </a>
+      <h3><a href="/catalog/?product=${product.id}">${escapeHtml(product.name)}</a></h3>
       <p>${money(product.price)}</p>
     </article>`).join('');
 }
