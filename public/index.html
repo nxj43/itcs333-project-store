@@ -4,28 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Campus Marketplace</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 0; }
-    header { padding: 16px 24px; border-bottom: 2px solid #1a4f8a; }
-    main { padding: 24px; }
-    .error-banner { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c0;
-      padding: 10px 14px; border-radius: 4px; margin: 12px 0; display: none; }
-    .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .card { border: 1px solid #ccc; border-radius: 6px; padding: 12px; }
-  </style>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
-  <header>
-    <h1>Campus Marketplace</h1>
-    <nav id="nav"><a href="auth/index.html">My account</a></nav>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">Campus Marketplace</a>
+      <nav id="site-nav" aria-label="Main navigation"></nav>
+    </div>
   </header>
-  <main>
-    <div id="error-banner" class="error-banner" role="alert"></div>
-    <section id="app">
+  <main class="home-page">
+    <div id="error-banner" hidden role="alert"></div>
+    <section class="home-intro">
+      <h1>Campus Marketplace</h1>
+      <p>Shop for books, stationery, and electronics.</p>
+      <a class="button" href="/catalog/">Browse the catalog</a>
+    </section>
+    <section>
       <h2>Products</h2>
+      <p id="home-status" role="status">Loading products…</p>
       <div id="product-list" class="products"></div>
     </section>
   </main>
-  <script src="app.js"></script>
 </body>
 </html>

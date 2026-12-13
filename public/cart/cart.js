@@ -9,10 +9,6 @@ const JSON_HEADERS = { 'Content-Type': 'application/json' };
 // product_id -> product name (filled from the catalog; empty if M2 is down)
 const productNames = {};
 
-function money(n) {
-  return '$' + Number(n).toFixed(2);
-}
-
 function $(id) {
   return document.getElementById(id);
 }
@@ -32,8 +28,14 @@ async function loadCatalog() {
     select.disabled = true;
     return;
   }
-  const body = await res.json();
-  const products = body.data || [];
+  const body = await readJson(res);
+  if (!body) {
+    select.options[0].textContent = 'Catalog unavailable';
+    select.disabled = true;
+    return;
+  }
+  const products = body.data;
+  $('add-button').disabled = products.length === 0;
   products.forEach((p) => { productNames[p.id] = p.name; });
   select.innerHTML = '<option value="">Choose a product…</option>' + products.map((p) =>
     `<option value="${p.id}">${escapeHtml(p.name)} — ${money(p.price)}</option>`
@@ -56,7 +58,8 @@ async function loadCart() {
     return;
   }
 
-  const body = await res.json();
+  const body = await readJson(res);
+  if (!body) return;
   $('login-notice').classList.add('hidden');
   $('cart-area').classList.remove('hidden');
   renderCart(body.data || [], body.total || 0);
@@ -77,12 +80,12 @@ function renderCart(lines, total) {
     </tr>`).join('');
 
   $('cart-total').textContent = money(total);
-  $('cart-table').classList.toggle('hidden', lines.length === 0);
+  $('cart-lines').classList.toggle('hidden', lines.length === 0);
+  $('checkout-link').classList.toggle('hidden', lines.length === 0);
   $('cart-empty').classList.toggle('hidden', lines.length !== 0);
 }
 
-async function addToCart(event) {
-  event.preventDefault();
+async function addToCart() {
   const errorBox = $('add-error');
   errorBox.textContent = '';
 
@@ -100,11 +103,10 @@ async function addToCart(event) {
 
   if (res.status === 201) {
     $('add-qty').value = 1;
-    await loadCart();
     return;
   }
   const err = await res.json().catch(() => ({}));
-  if (res.status === 401) { await loadCart(); return; }
+  if (res.status === 401) return;
   if (res.status === 404) { errorBox.textContent = 'That product no longer exists.'; return; }
   if (res.status === 422 && err.fields) {
     errorBox.textContent = Object.entries(err.fields).map(([f, m]) => `${f} ${m}`).join(', ');
@@ -116,7 +118,6 @@ async function addToCart(event) {
 async function updateQty(lineId, qty) {
   if (!Number.isInteger(qty) || qty < 1) {
     showBanner('Quantity must be 1 or more. Use Remove to delete an item.');
-    await loadCart(); // restore the previous value
     return;
   }
   const res = await apiFetch('/api/cart/' + lineId, {
@@ -127,7 +128,6 @@ async function updateQty(lineId, qty) {
   if (res && !res.ok && res.status !== 404) {
     showBanner('Could not update quantity (error ' + res.status + ').');
   }
-  await loadCart(); // refresh subtotals and total from the server
 }
 
 async function removeLine(lineId) {
@@ -135,30 +135,50 @@ async function removeLine(lineId) {
   if (res && !res.ok && res.status !== 404) {
     showBanner('Could not remove item (error ' + res.status + ').');
   }
-  await loadCart();
 }
 
 // ---------- Wiring ----------
 
+let savingCart = false;
+
+async function changeCart(change) {
+  if (savingCart) return;
+  savingCart = true;
+  hideBanner();
+  $('add-button').disabled = true;
+  $('cart-lines').disabled = true;
+  $('checkout-link').classList.add('hidden');
+  try {
+    await change();
+    await loadCart();
+  } finally {
+    $('cart-lines').disabled = false;
+    $('add-button').disabled = $('add-product').options.length < 2;
+    savingCart = false;
+  }
+}
+
 function wireEvents() {
-  $('add-form').addEventListener('submit', addToCart);
+  $('add-form').addEventListener('submit', event => {
+    event.preventDefault();
+    changeCart(addToCart);
+  });
 
   // Event delegation: rows are re-rendered after every change.
   $('cart-body').addEventListener('change', (e) => {
     if (!e.target.classList.contains('qty-input')) return;
     const lineId = e.target.closest('tr').dataset.id;
-    updateQty(lineId, Number(e.target.value));
+    changeCart(() => updateQty(lineId, Number(e.target.value)));
   });
   $('cart-body').addEventListener('click', (e) => {
     if (!e.target.classList.contains('remove-btn')) return;
     const lineId = e.target.closest('tr').dataset.id;
-    e.target.disabled = true;
-    removeLine(lineId);
+    changeCart(() => removeLine(lineId));
   });
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
   wireEvents();
-  await loadCatalog(); // names first, so the table shows them
+  await loadCatalog();
   await loadCart();
 });
