@@ -76,6 +76,18 @@ async function currentUser() {
   return null;
 }
 
+function productImage(name) {
+  const images = {
+    'Notebook': 'notebook',
+    'Pen': 'pen',
+    'USB Drive 32GB': 'usb',
+    'Web Development Book': 'book',
+    'Headphones': 'headphones'
+  };
+  const file = Object.hasOwn(images, name) ? images[name] : 'campus';
+  return '/images/' + file + '.jpg';
+}
+
 async function loadHomeProducts() {
   const list = document.getElementById('product-list');
   if (!list) return;
@@ -92,7 +104,10 @@ async function loadHomeProducts() {
   if (!body.data.length) status.textContent = 'No products found.';
   list.innerHTML = body.data.map((product) => `
     <article class="card">
-      <h3><a href="/catalog/?product=${product.id}">${escapeHtml(product.name)}</a></h3>
+      <a href="/catalog/?product=${product.id}">
+        <img src="${productImage(product.name)}" alt="">
+        <h3>${escapeHtml(product.name)}</h3>
+      </a>
       <p>${money(product.price)}</p>
     </article>`).join('');
 }

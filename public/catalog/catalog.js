@@ -76,6 +76,9 @@ async function searchProducts() {
   for (const product of body.data) {
     const card = document.createElement('li');
     card.className = 'card';
+    const image = document.createElement('img');
+    image.src = productImage(product.name);
+    image.alt = '';
     const heading = document.createElement('h3');
     const price = document.createElement('p');
     const button = document.createElement('button');
@@ -85,7 +88,7 @@ async function searchProducts() {
     button.textContent = 'View details';
     button.setAttribute('aria-label', 'View details for ' + product.name);
     button.dataset.productId = product.id;
-    card.append(heading, price, button);
+    card.append(image, heading, price, button);
     catalogList.append(card);
   }
 }
