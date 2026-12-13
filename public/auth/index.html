@@ -30,7 +30,7 @@
       <form id="register" method="post" action="/api/auth/register" hidden>
         <h2>Create an account</h2>
         <label>Username<input name="username" autocomplete="username" maxlength="50" required></label>
-        <label>Password<input name="password" type="password" autocomplete="new-password" required></label>
+        <label>Password (at least 8 characters)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
         <label>Confirm password<input name="confirmation" type="password" autocomplete="new-password" required></label>
         <button class="primary" type="submit">Register</button>
         <p class="switch-row">Already have an account? <button class="switch" id="show-login" type="button">Log in</button></p>
