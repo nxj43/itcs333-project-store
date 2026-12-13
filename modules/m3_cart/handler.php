@@ -28,10 +28,10 @@ function cart_line(int $id, int $productId, int $qty, $price): array
 function cart_read_qty(array $body): int
 {
     $qty = $body['qty'] ?? null;
-    if (!is_numeric($qty) || (int) $qty < 1) {
+    if (!is_int($qty) || $qty < 1) {
         send_error(422, 'VALIDATION', ['fields' => ['qty' => 'must be >= 1']]);
     }
-    return (int) $qty;
+    return $qty;
 }
 
 
